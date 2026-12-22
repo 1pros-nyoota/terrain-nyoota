@@ -1,6 +1,6 @@
 # Nyoota Terrain
 
-L'édition terrain de Nyoota Négo, publiée sur https://terrain.nyoota.fr (V146 · 14/12/2026).
+L'édition terrain de Nyoota Négo, publiée sur https://terrain.nyoota.fr (V147 · 20/12/2026).
 
 - Ce dépôt est public et ne contient **que du code** : aucun client, aucune note, aucun prix.
 - Il contient l'adresse du projet Supabase et sa clé **publique** (« anon »), faite pour être publique.
