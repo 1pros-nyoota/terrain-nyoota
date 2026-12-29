@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.getElemen
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Terrain">
-<title>Nyoota Terrain V147</title>
+<title>Nyoota Terrain V148</title>
 <style>
 :root{
  /* ---- Charte Nyoota ----
@@ -1584,7 +1584,7 @@ const localStorage=(function(){
    1. on TESTE vraiment l'écriture, et sa persistance d'une ouverture à l'autre ;
    2. si c'est un afficheur temporaire, on l'arrête net avec la marche à suivre ;
    3. on n'affiche JAMAIS « enregistré » sans l'avoir relu. */
-const VERSION_LIB='V147 · 20/12/2026';
+const VERSION_LIB='V148 · 29/12/2026';
 const UA_=navigator.userAgent||'';
 const AFFICHEUR_BRIDE=/; ?wv\)/i.test(UA_)||/\bWhatsApp\b|FBAN|FBAV|Instagram|Line\//i.test(UA_);
 const URL_TEMPORAIRE=location.protocol==='content:'
@@ -5708,12 +5708,12 @@ async function v134Photo(f){
  return v134Produit(p)}
 /* le produit est identifié : ce que la base connaît déjà (validé d'abord), puis le rapprochement calculé ici */
 async function v134Produit(p){
- const tr=++V134_TOUR,E=V134_EQ={produit:p,props:[],source:p.source||'saisie',etat:''};
+ const tr=++V134_TOUR,E=V134_EQ={produit:p,props:[],conc:[],source:p.source||'saisie',etat:''};
  v134Msg('<p class="mini" role="status">Recherche de l\'équivalent…</p>');
  let base=[],connu=null,etat='';const n=v134Lien();
  if(n&&typeof NegoPont!=='undefined'){
-  try{const r=await NegoPont.rpcTerrain('terrain_equivalences',{p_code:n.code,p_produit:{ean:p.ean||null,marque:p.marque||null,nom:p.nom||null,volume:p.volume||null},p_appareil:v132Appareil()});
-   base=(r&&r.propositions)||[];connu=r&&r.produit;if(connu){const q2=Object.assign({},connu);Object.keys(p).forEach(k=>{if(p[k]!=null&&p[k]!=='')q2[k]=p[k]});E.produit=p=q2}}
+  try{const r=await NegoPont.rpcTerrain('terrain_equivalences',{p_code:n.code,p_produit:{ean:p.ean||null,marque:p.marque||null,nom:p.nom||null,gamme:p.gamme||null,volume:p.volume||null},p_appareil:v132Appareil()});
+   base=(r&&r.propositions)||[];E.conc=(r&&r.concurrent)||[];connu=r&&r.produit;if(connu){const q2=Object.assign({},connu);Object.keys(p).forEach(k=>{if(p[k]!=null&&p[k]!=='')q2[k]=p[k]});E.produit=p=q2}}
   catch(e){const m=String((e&&e.message)||e)+JSON.stringify((e&&e.detail)||{});
    etat=/PGRST202|404|Could not find the function|schema cache/i.test(m)?'La base ne connaît pas encore les équivalences : vos avis sont gardés sur l\'appareil et partiront dès qu\'elle sera à jour.'
     :/Pas de réseau|Failed to fetch|NetworkError/i.test(m)?'Pas de réseau : proposition calculée sur l\'appareil, vos avis partiront au retour du réseau.':''}}
@@ -5728,7 +5728,20 @@ function v134PrixDe(x){const b=v134Bloc(x.code_olymp),px=(x.prix&&x.prix.prix_re
  if(!v133Peut('prix'))return '';
  const reg=v132Reg().devis,a=b?v132Achat({code:x.code_olymp},1).achat:null;
  const c=a>0?v132Cs(a,reg.marge_conseil_pct):(px!=null?px:(b&&b.prix_recommande_ht!=null?+b.prix_recommande_ht:null));
- return c!=null?' · conseillé '+v132Eu(c)+' HT':''}
+ const q=v134Vol(x.conditionnement),kg=/KG/i.test(x.conditionnement||'');
+ return c!=null?' · conseillé '+v132Eu(c)+' HT'+(q>0&&q!==1?' (soit '+v132Eu(c/q)+(kg?'/kg':'/L')+')':''):''}
+/*V148 : prix relevé chez le concurrent (veille AGIR), repère d'équipe, jamais un prix à annoncer */
+function v148Jour(d){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?m[3]+'/'+m[2]+'/'+m[1]:''}
+function v148Conc(L,volume){
+ if(!L||!L.length||!v133Peut('prix'))return '';
+ const v=v134Vol(volume),meme=x=>v>0&&Math.abs((+x.contenance||0)-v)<0.001;
+ const lg=L.slice().sort((a,b)=>(meme(b)?1:0)-(meme(a)?1:0)).map(x=>'<span class="mini" style="display:block;margin:3px 0">'
+  +(x.nature==='promo'?'🏷️ Promo jusqu\'au '+esc(v148Jour(x.fin))+' · ':'')+(meme(x)?'<b>':'')+esc([x.produit,x.teinte,x.contenance!=null?(+x.contenance).toLocaleString('fr-FR')+' '+(x.unite||''):''].filter(Boolean).join(' · '))
+  +' : '+v132Eu(x.prix_ht!=null?x.prix_ht:x.prix_ttc)+(x.prix_ht!=null?' HT':' TTC')+(x.prix_unite_ht!=null&&+x.contenance!==1?' (soit '+v132Eu(x.prix_unite_ht)+'/'+esc(x.unite||'')+')':'')+(x.quantite_min?' dès '+(+x.quantite_min):'')+(meme(x)?'</b>':'')+(x.a_verifier?' · à vérifier':'')+'</span>');
+ const s=[...new Set(L.map(x=>x.source+' · relevé du '+v148Jour(x.date)))];
+ return '<div class="c" style="margin-top:8px"><h3 style="margin:0 0 4px">Chez le concurrent : '+esc([...new Set(L.map(x=>x.concurrent))].join(', '))+'</h3>'
+  +lg.slice(0,4).join('')+(lg.length>4?'<details><summary class="mini" style="min-height:44px;line-height:44px">Voir les '+(lg.length-4)+' autres formats</summary>'+lg.slice(4).join('')+'</details>':'')
+  +'<p class="mini">'+s.map(esc).join('<br>')+'<br>Repère pour l\'équipe, à ne pas montrer au client.</p></div>'}
 function v134Rend(){
  const E=V134_EQ;if(!E||!E.produit)return;const p=E.produit;
  const titre=[p.marque,p.nom,p.volume].filter(Boolean).join(' · ')||(p.ean?'Code-barres '+p.ean:'Produit');
@@ -5744,6 +5757,7 @@ function v134Rend(){
  v134Msg('<div class="c" style="margin-top:8px"><h3 style="margin:0 0 4px">'+esc(titre)+'</h3>'
   +'<p class="mini">'+esc([p.type_produit,p.aspect,p.usage==='exterieur'?'extérieur':p.usage==='interieur'?'intérieur':p.usage==='int_ext'?'intérieur et extérieur':''].filter(Boolean).join(' · '))
   +(hote?' <a href="'+esc(p.url_fiche)+'" target="_blank" rel="noopener noreferrer">fiche du fabricant</a> ('+esc(hote)+')':'')+'</p></div>'
+  +v148Conc(E.conc,p.volume)
   +caseCli
   +(E.etat?'<div class="enc">'+esc(E.etat)+'</div>':'')
   +(lg||'<div class="enc"><b>Pas de proposition sûre</b>Choisissez vous-même notre article : Nyoota le retiendra pour la prochaine fois.</div>')
