@@ -32,5 +32,22 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./partage",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "titre",
+      "text": "texte",
+      "files": [
+        {
+          "name": "capture",
+          "accept": [
+            "image/*"
+          ]
+        }
+      ]
+    }
+  }
 }

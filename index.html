@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.getElemen
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Terrain">
-<title>Nyoota Terrain V148</title>
+<title>Nyoota Terrain V149</title>
 <style>
 :root{
  /* ---- Charte Nyoota ----
@@ -1584,7 +1584,7 @@ const localStorage=(function(){
    1. on TESTE vraiment l'écriture, et sa persistance d'une ouverture à l'autre ;
    2. si c'est un afficheur temporaire, on l'arrête net avec la marche à suivre ;
    3. on n'affiche JAMAIS « enregistré » sans l'avoir relu. */
-const VERSION_LIB='V148 · 29/12/2026';
+const VERSION_LIB='V149 · 29/12/2026';
 const UA_=navigator.userAgent||'';
 const AFFICHEUR_BRIDE=/; ?wv\)/i.test(UA_)||/\bWhatsApp\b|FBAN|FBAV|Instagram|Line\//i.test(UA_);
 const URL_TEMPORAIRE=location.protocol==='content:'
@@ -4597,7 +4597,7 @@ function v132PdfCode(ch){const c=ch.charCodeAt(0);if(V132_WA[ch])return V132_WA[
 function v132PdfTxt(s){let r='';for(const ch of String(s==null?'':s)){const x=String.fromCharCode(v132PdfCode(ch));r+=(x==='('||x===')'||x==='\\')?'\\'+x:x}return r}
 function v132Larg(s,f,sz,ls){const W=V132_RES[f].w;let n=0,k=0;for(const ch of String(s==null?'':s)){n+=W[v132PdfCode(ch)-32]||550;k++}return n*sz/1000+(ls||0)*k}
 function v132Bin(b64){try{return atob(b64)}catch(e){return ''}}
-function v132Pdf(pages,titre){
+function v132Pdf(pages,titre,imgs){
  const obj=[];const add=s=>{obj.push(s);return obj.length};
  add('<< /Type /Catalog /Pages 2 0 R >>');add('');
  const police=(k,nom)=>{const R=V132_RES[k],bin=v132Bin(R.ttf);
@@ -4607,8 +4607,9 @@ function v132Pdf(pages,titre){
  const f1=police('f1','NyootaRonde-Medium'),f2=police('f2','NyootaRonde-SemiBold');
  const L=V132_RES.logo,lb=v132Bin(L.jpg);
  const im=add('<< /Type /XObject /Subtype /Image /Width '+L.w+' /Height '+L.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+lb.length+' >>\nstream\n'+lb+'\nendstream');
+ const xo=(imgs||[]).map(i=>'/'+i.n+' '+add('<< /Type /XObject /Subtype /Image /Width '+i.w+' /Height '+i.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+i.bin.length+' >>\nstream\n'+i.bin+'\nendstream')+' 0 R').join(' ');
  const kids=[];pages.forEach(p=>{const c=add('<< /Length '+p.length+' >>\nstream\n'+p+'\nendstream');
-  kids.push(add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 '+f1+' 0 R /F2 '+f2+' 0 R >> /XObject << /Lg '+im+' 0 R >> >> /Contents '+c+' 0 R >>'))});
+  kids.push(add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 '+f1+' 0 R /F2 '+f2+' 0 R >> /XObject << /Lg '+im+' 0 R '+xo+' >> >> /Contents '+c+' 0 R >>'))});
  obj[1]='<< /Type /Pages /Kids ['+kids.map(k=>k+' 0 R').join(' ')+'] /Count '+kids.length+' >>';
  const t16=String(titre||'Devis').slice(0,200);let hx='FEFF';for(let i=0;i<t16.length;i++)hx+=('000'+t16.charCodeAt(i).toString(16).toUpperCase()).slice(-4);
  const info=add('<< /Title <'+hx+'> /Producer (Nyoota) >>');
@@ -6218,7 +6219,7 @@ const V135_ECRIT=new Set(('ajoutLib ajoutMotif ajoutNote ajoutTag appClore appDe
  +'rdvEditOk rdvFait rdvSupp reconnecter repriseExport sauvegarder setS setStade setStatut signalSujet snapPose snapRestaure sujetDepuisAffaire sujetDepuisConsigne sujetDepuisNote '
  +'suppAffaire suppCarte suppMotif suppNote suppTag terminerSujet tourneeAjoute tourneePlanifie tourneeValide travailEnvoie v132AppCode v132AppValide v132Demander v132Deverrouiller '
  +'v132DvAjoute v132DvPartager v132VisiteFin v133DevisPour v133DpCree v133PdDevis v133PrixDemande v133Reessaie v134AutreOk v134Avis v134MatineeGarde v134N2Demande v134N2Oui '
- +'v134NcAppel v134Raison v134RepEnvoie v134RechDemande v134Saisie v134SaisieOk v134Scan v135AvisNote v135AvisCopie').split(/\s+/).filter(Boolean));
+ +'relCaptures relChoisirCapture relMurPrend relMaj relEntete relSuppr relColle relNouveau relPartage v134NcAppel v134Raison v134RepEnvoie v134RechDemande v134Saisie v134SaisieOk v134Scan v135AvisNote v135AvisCopie').split(/\s+/).filter(Boolean));
 /* (seconde relecture) les fenêtres qui s'ouvrent pour consulter (rdvEdit, formAffaire, formSujet, mode visite…) restent ouvertes ;
    c'est leur bouton « Enregistrer » (enrRdv, rdvEditOk, enrAffaire…) qui est grisé */
 const V135_ECRIT_CHG=new Set('majRappel majLib setMetier hPose prosPose phTraiter cfgSet setS setStade setStatut'.split(' '));
@@ -7076,6 +7077,7 @@ if(V138T&&typeof rendPlus==='function'){const _v138Pl=rendPlus;rendPlus=function
   const b=(ic,t,d,clic)=>'<button class="v138-pl" onclick="'+clic+'"><b>'+ic+'</b><div class="tx"><u>'+t+'</u><span>'+d+'</span></div><span class="fl">›</span></button>';
   const h=b('📝','Mes idées et pense-bêtes','Le bloc-notes : tout ce qui passe par la tête en tournée.','blocNotes()')
    +b('🗂️','À ranger','Les photos et les idées qui n\'ont pas encore de client.','v138ARanger()')
+   +b('🎨','Relevé de teintes','Capture du colorimètre, photo de l\'endroit, rapport au client.','relOuvre()')
    +($('btsav')?b('💾','Enregistrer mon fichier','Une copie de tout votre travail, dans vos téléchargements.',"$('btsav').click()"):'')
    +($('theme-btn')?b(nuit?'☀️':'🌙','Thème '+(nuit?'clair':'nuit'),nuit?'Pour lire en plein soleil.':'Pour le soir.',"$('theme-btn').click();rendPlus()"):'');
   if(z.firstElementChild)z.firstElementChild.insertAdjacentHTML('afterend',h);else z.insertAdjacentHTML('afterbegin',h)}catch(e){}return r}}
@@ -9362,7 +9364,8 @@ function rendFiche(){
  +'<button class="bs" style="min-height:44px" onclick="nouvelleAffaire(\''+esc(FID)+'\')">📁 Devis</button>'
  +'<button class="bs" style="min-height:44px" onclick="formTentative(\''+esc(FID)+'\')">📵 Tentative</button>'
  +'<button class="bs" style="min-height:44px" onclick="coachGpt(\'\',\''+esc(FID)+'\',\'visite\')">🧠 Conseil GPT</button>'
- +'<button class="bs" style="min-height:44px" onclick="photo({cli:FID})">📷 Photo</button></div>';
+ +'<button class="bs" style="min-height:44px" onclick="photo({cli:FID})">📷 Photo</button>'
+ +'<button class="bs" style="min-height:44px" onclick="relOuvre(FID)">🎨 Teintes</button></div>';
  const phsF=Object.values(PH).filter(m=>m.cli===FID).sort((a,b)=>b.t.localeCompare(a.t));
  if(phsF.length)h+='<div class="c"><h2>📷 Photos — '+phsF.length+'</h2>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
@@ -14493,6 +14496,230 @@ window.addEventListener('beforeunload',e=>{try{sauve()}catch(x){}
   const der=CFG.derFichier||'';
   const recent=der&&(Date.now()-new Date(der).getTime())<10*60000;
   if(!recent){e.preventDefault();e.returnValue='';return ''}}});
+
+/*V149-RELEVE-DEBUT : relevé de teintes (mission 27). Capture du colorimètre, photo de l'endroit, fiche, rapport client.
+  Tout reste dans le téléphone, avec les autres photos (sauvegarde et effacement compris). Une teinte = un groupe de
+  photos (grp) ; ses renseignements sont dans meta.tr, recopiés sur chaque image du groupe. */
+const REL_SUP=['Mur','Plafond','Boiserie','Porte','Façade','Sol','Meuble','Autre'];
+const REL_FIN=['Mat','Velours','Satin','Brillant','À définir'];
+const REL_LUM=['Jour','Jour et éclairage','Éclairage artificiel'];
+let REL_ID='';
+function relCle(){return CLE+'_releve'}
+function relCourant(){try{const o=JSON.parse(localStorage.getItem(relCle())||'null');return o&&o.r&&Date.now()-o.t<43200000?o:null}catch(e){return null}}
+function relPose(o){o.t=Date.now();try{localStorage.setItem(relCle(),JSON.stringify(o))}catch(e){}return o}
+function relNeuf(cli){const o=cli&&C[cli];return relPose({r:'R'+idPh(),cli:cli||'',nom:o?String(o.nom||''):'',lieu:o?[o.cp,o.ville].filter(Boolean).join(' '):'',lum:'Jour',conseils:'',d:AUJ()})}
+/* un fichier restauré peut porter n'importe quoi : seuls des identifiants simples entrent dans l'écran */
+function relSain(m){return !!m.tr&&[m.id,m.grp||m.id,m.tr.r].every(v=>/^[A-Za-z0-9]{1,40}$/.test(String(v)))}
+/* les teintes d'un relevé, dans l'ordre de prise */
+function relTeintes(rid){const g={};Object.values(PH).filter(m=>relSain(m)&&m.tr.r===rid).sort((a,b)=>a.t.localeCompare(b.t)).forEach(m=>{
+ const k=m.grp||m.id,t=g[k]||(g[k]={g:k,tr:m.tr,t:m.t,cap:[],mur:[]});(m.tr.role==='mur'?t.mur:t.cap).push(m)});
+ return Object.values(g).sort((a,b)=>a.t.localeCompare(b.t))}
+function relTous(){const R={};Object.values(PH).filter(relSain).sort((a,b)=>a.t.localeCompare(b.t)).forEach(m=>{
+ const t=m.tr;R[t.r]={r:t.r,cli:m.cli||'',nom:t.nom||'',lieu:t.lieu||'',lum:t.lum||'Jour',conseils:t.conseils||'',d:t.d||m.t.slice(0,10),g:(R[t.r]&&R[t.r].g)||{}};R[t.r].g[m.grp||m.id]=1});
+ return Object.values(R).sort((a,b)=>String(b.d).localeCompare(String(a.d)))}
+/* les valeurs lues dans un texte partagé ou collé depuis l'application de l'appareil. Rien n'est deviné. */
+function relLit(txt){const s=String(txt||''),r={};let m;
+ if((m=/\b(?:NCS\s*)?S\s?(\d{4})\s?-\s?((?:[YRBG]\d{2}[YRBG])|[YRBGN])(?![A-Za-z0-9])/.exec(s))){r.ref='S '+m[1]+'-'+m[2];r.nua='NCS'}
+ else if((m=/\bRAL\s*(\d{4}|\d{3}\s?\d{2}\s?\d{2})\b/i.exec(s))){r.ref='RAL '+m[1];r.nua='RAL'}
+ else if((m=/\b([A-Z]{1,3}\d{2,4}[A-Z]?)\b[\s,;]*page\s*[:=]?\s*(\d{1,3})/i.exec(s))){r.ref=m[1]+' p. '+m[2]}
+ const n=x=>x.replace(',','.');
+ if((m=/L\*?\s*[:=]\s*(\d{1,3}(?:[.,]\d+)?)[\s;|]*a\*?\s*[:=]\s*(-?\d{1,3}(?:[.,]\d+)?)[\s;|]*b\*?\s*[:=]\s*(-?\d{1,3}(?:[.,]\d+)?)/i.exec(s))
+  ||(m=/\bL\*?a\*?b\*?\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?)\s*[\s;,/|]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*[\s;,/|]\s*(-?\d{1,3}(?:[.,]\d+)?)/i.exec(s)))r.lab=[m[1],m[2],m[3]].map(n).join(' / ');
+ if((m=/\bLRV\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?)/i.exec(s)))r.lrv=n(m[1]);
+ return r}
+/* image réduite en JPEG ; la capture garde son texte lisible */
+async function relImage(f,capture){
+ let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){bm=await createImageBitmap(f)}
+ const enc=(max,q)=>{const k=Math.min(1,max/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');
+  cv.width=Math.max(1,Math.round(bm.width*k));cv.height=Math.max(1,Math.round(bm.height*k));
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(bm,0,0,cv.width,cv.height);return new Promise(res=>cv.toBlob(res,'image/jpeg',q))};
+ let full=await enc(1600,capture?.85:.72);if(full&&full.size>PH_MAX)full=await enc(1280,.6);
+ if(!full||full.size>PH_MAX)throw new Error('image trop lourde');
+ return{full,th:await enc(260,.6)}}
+/* une image de plus ; on n'annonce rien avant que l'écriture soit faite */
+async function relRange(f,rel,grp,tr){
+ const im=await relImage(f,tr.role==='cap'),id=idPh();
+ const m={id,t:new Date().toISOString(),ko:Math.round(im.full.size/1024),cli:rel.cli||'',suj:'',app:'',etat:'c',lat:null,lon:null,com:'',grp:grp||id,
+  tr:Object.assign({},tr,{r:rel.r,nom:rel.nom,lieu:rel.lieu,lum:rel.lum,conseils:rel.conseils,d:rel.d})};
+ if(PHDB)await new Promise((ok,ko)=>{const tx=PHDB.transaction(['meta','img'],'readwrite');tx.objectStore('meta').put(m);tx.objectStore('img').put({id,full:im.full,th:im.th});
+  tx.oncomplete=()=>ok();tx.onerror=tx.onabort=()=>ko(tx.error||new Error('stockage plein ?'))});
+ else PHMEMI[id]={full:im.full,th:im.th};
+ PH[id]=m;phGeo(m);return m}
+function relCourantOu(){return relCourant()||relNeuf((typeof v138FicheOuverte==='function'&&v138FicheOuverte())||'')}
+/* captures reçues (partage du téléphone, ou choisies dans la galerie) : une teinte par image */
+async function relCaptures(files,texte){
+ const rel=relPose(relCourantOu());let n=0,der='';const lu=relLit(texte);
+ for(const f of files){if(!f||!/^image\//.test(f.type||'image/'))continue;
+  try{const m=await relRange(f,rel,'',Object.assign({role:'cap',piece:'',sup:'Mur',fin:'Mat',note:'',ref:'',nua:'',lab:'',lrv:''},n?{}:lu));n++;der=m.grp}
+  catch(e){toast('⚠️ Capture non enregistrée : '+(e&&e.message||e),6000)}}
+ if(!n&&texte){const l=relTeintes(rel.r),t=l[l.length-1];
+  if(t&&Object.keys(lu).length){Object.keys(lu).forEach(k=>{if(!t.tr[k])relMaj(t.g,k,lu[k])});der=t.g}else toast('Texte reçu sans référence reconnue : rien n\'a été ajouté.',5000)}
+ if(n){jrn('photo',rel.cli||'','',der,n+' teinte(s) relevée(s)');toast('🎨 Capture rangée. Photographiez maintenant l\'endroit.',4000)}
+ relEcran(rel.r,der);return n}
+function relChoisirCapture(){const i=$('fr_cap');i.value='';i.click()}
+function relMurPrend(g){window._RELG=g;const i=$('fr_mur');i.value='';i.click()}
+async function relMur(f){const g=window._RELG;if(!f||!g)return;
+ const m0=Object.values(PH).find(m=>(m.grp||m.id)===g&&m.tr);if(!m0)return;
+ const t=m0.tr,rel={r:t.r,cli:m0.cli,nom:t.nom,lieu:t.lieu,lum:t.lum,conseils:t.conseils,d:t.d};
+ try{await relRange(f,rel,g,Object.assign({},t,{role:'mur'}));toast('📷 Photo rangée avec la teinte.')}catch(e){toast('⚠️ Photo non enregistrée : '+(e&&e.message||e),6000)}
+ relEcran(rel.r)}
+function relMaj(g,k,v){v=String(v||'').slice(0,k==='note'?400:80);
+ Object.values(PH).filter(m=>(m.grp||m.id)===g&&m.tr).forEach(m=>{m.tr[k]=v;phMetaMaj(m)})}
+/* le nom du client, le lieu, la lumière et les conseils valent pour tout le relevé */
+function relEntete(rid,k,v){v=String(v||'').slice(0,k==='conseils'?900:120);
+ const c=relCourant();if(c&&c.r===rid){c[k]=v;relPose(c)}
+ Object.values(PH).filter(m=>m.tr&&m.tr.r===rid).forEach(m=>{m.tr[k]=v;phMetaMaj(m)})}
+function relSuppr(g,btn){
+ if(btn.dataset.conf!=='1'){btn.dataset.conf='1';btn.textContent='Confirmer la suppression ?';return}
+ const m0=Object.values(PH).find(m=>(m.grp||m.id)===g&&m.tr);if(!m0)return;const rid=m0.tr.r;
+ Object.values(PH).filter(m=>(m.grp||m.id)===g&&m.tr).forEach(m=>phDel(m.id));
+ jrn('photo',m0.cli||'','',g,'Teinte supprimée (confirmé)');relEcran(rid)}
+function relOuvre(cli){
+ if(cli){const c=relCourant();const j=relTous().find(x=>x.cli===cli&&x.d===AUJ());
+  const rel=c&&c.cli===cli?relPose(c):j?relPose({r:j.r,cli:j.cli,nom:j.nom,lieu:j.lieu,lum:j.lum,conseils:j.conseils,d:j.d}):relNeuf(cli);return relEcran(rel.r)}
+ const c=relCourant();if(c)return relEcran(c.r);
+ relListe()}
+function relReprend(rid){const x=relTous().find(y=>y.r===rid);if(!x)return relListe();
+ relPose({r:x.r,cli:x.cli,nom:x.nom,lieu:x.lieu,lum:x.lum,conseils:x.conseils,d:x.d});relEcran(rid)}
+function relNouveau(){const r=relNeuf('');relEcran(r.r)}
+function relListe(){
+ const L=relTous();$('modt').textContent='🎨 Relevés de teintes';
+ $('modc').innerHTML=L.length?L.slice(0,40).map(x=>'<button class="bs" style="width:100%;min-height:52px;text-align:left;margin-bottom:8px" onclick="relReprend(\''+esc(x.r)+'\')"><b>'
+  +esc(x.nom||'Sans nom')+'</b><br><span class="mini">'+esc(v132Date(x.d))+' · '+Object.keys(x.g).length+' teinte(s)</span></button>').join(''):'<p>Aucun relevé pour le moment.</p>';
+ $('modf').innerHTML='<button class="b1" onclick="relNouveau()">➕ Nouveau relevé</button><button onclick="fermeM()">Fermer</button>';
+ $('mod').classList.add('on')}
+function relChamp(lib,html){return '<div class="ch" style="margin-top:8px"><label>'+lib+'</label>'+html+'</div>'}
+function relEcran(rid,neuve){
+ const c=relCourant(),x=(c&&c.r===rid)?c:relTous().find(y=>y.r===rid);if(!x)return relListe();
+ const L=relTeintes(rid),R=esc(rid);
+ const inp=(g,k,v,ph,liste)=>'<input value="'+esc(v||'')+'" placeholder="'+ph+'"'+(liste?' list="'+liste+'"':'')+' oninput="relMaj(\''+g+'\',\''+k+'\',this.value)">';
+ const sel=(g,k,v,opts)=>'<select onchange="relMaj(\''+g+'\',\''+k+'\',this.value)">'+opts.map(o=>'<option'+(o===v?' selected':'')+'>'+o+'</option>').join('')+'</select>';
+ const img=m=>'<img data-ph="'+esc(m.id)+'" alt="'+(m.tr.role==='mur'?'endroit flashé':'capture du colorimètre')+'" style="width:84px;height:112px;object-fit:cover;border-radius:8px;background:#E4ECEE" onclick="relVoir(\''+esc(m.id)+'\',\''+R+'\')">';
+ const carte=(t,i)=>{const g=esc(t.g),r=t.tr;
+  return '<div class="c" id="rel_'+g+'" style="margin-bottom:10px"><h3 style="margin:0 0 6px">Teinte '+(i+1)+(r.ref?' · '+esc(r.ref):'')+'</h3>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap">'+t.cap.map(img).join('')+t.mur.map(img).join('')+'</div>'
+  +'<button class="'+(t.mur.length?'bs':'b1')+'" style="width:100%;min-height:52px;margin-top:8px" onclick="relMurPrend(\''+g+'\')">📷 '+(t.mur.length?'Une autre photo':'Photographier l\'endroit flashé')+'</button>'
+  +relChamp('Pièce ou zone',inp(g,'piece',r.piece,'Ex. : séjour, mur fenêtre','rel_pieces'))
+  +'<details><summary class="mini" style="min-height:44px;line-height:44px">Référence, support, finition, note</summary>'
+  +relChamp('Référence',inp(g,'ref',r.ref,'Lisible sur la capture'))
+  +relChamp('Support',sel(g,'sup',r.sup,REL_SUP))+relChamp('Finition',sel(g,'fin',r.fin,REL_FIN))
+  +relChamp('Note, imprimée dans le rapport du client',inp(g,'note',r.note,'Ex. : support à préparer'))
+  +relChamp('Coller les valeurs de l\'appareil','<textarea rows="2" placeholder="Texte partagé ou copié depuis l\'application" onchange="relColle(\''+g+'\',\''+R+'\',this.value)"></textarea>')
+  +(r.lab||r.lrv?'<p class="mini">'+(r.lab?'L*a*b* '+esc(r.lab):'')+(r.lrv?' · LRV '+esc(r.lrv):'')+'</p>':'')
+  +'<button class="bs" style="color:var(--rouge);min-height:44px" onclick="relSuppr(\''+g+'\',this)">Supprimer cette teinte</button></details></div>'};
+ $('modt').textContent='🎨 Relevé de teintes';
+ $('modc').innerHTML=relChamp('Client ou chantier','<input value="'+esc(x.nom||'')+'" placeholder="Nom du client" oninput="relEntete(\''+R+'\',\'nom\',this.value)">')
+  +'<details><summary class="mini" style="min-height:44px;line-height:44px">Lieu, lumière, conseils pour le rapport</summary>'
+  +relChamp('Lieu','<input value="'+esc(x.lieu||'')+'" oninput="relEntete(\''+R+'\',\'lieu\',this.value)">')
+  +relChamp('Lumière','<select onchange="relEntete(\''+R+'\',\'lum\',this.value)">'+REL_LUM.map(o=>'<option'+(o===x.lum?' selected':'')+'>'+o+'</option>').join('')+'</select>')
+  +relChamp('Conseils (dans le rapport)','<textarea rows="3" oninput="relEntete(\''+R+'\',\'conseils\',this.value)">'+esc(x.conseils||'')+'</textarea>')+'</details>'
+  +'<datalist id="rel_pieces">'+['Séjour','Cuisine','Chambre','Entrée','Salle de bain','Bureau','Couloir','Façade'].map(p=>'<option value="'+p+'">').join('')+'</datalist>'
+  +(L.length?L.map(carte).join(''):'<p style="margin-top:10px">Flashez la teinte dans l\'application du colorimètre, faites une capture d\'écran, puis <b>Partager → Nyoota Terrain</b>. Sinon, choisissez la capture avec le bouton ci-dessous.</p>')
+  +(x.d?'<p class="mini">Relevé du '+esc(v132Date(x.d))+' · '+L.length+' teinte(s). Les images restent dans ce téléphone. <button class="bs" style="min-height:44px" onclick="relListe()">Mes relevés</button> <button class="bs" style="min-height:44px" onclick="relNouveau()">Nouveau</button></p>':'');
+ $('modf').innerHTML='<button class="b1" onclick="relChoisirCapture()">🎨 Ajouter une capture</button>'
+  +(L.length?'<button onclick="relPartage(\''+R+'\')">📄 Rapport client (PDF)</button>':'')+'<button onclick="fermeM()">Fermer</button>';
+ $('mod').classList.add('on');phThumbs('#modc');
+ if(neuve){const z=$('rel_'+neuve);if(z)setTimeout(()=>z.scrollIntoView({block:'start'}),60)}}
+function relColle(g,rid,txt){const lu=relLit(txt);if(!Object.keys(lu).length){toast('Aucune référence reconnue dans ce texte.',4000);return}
+ Object.keys(lu).forEach(k=>relMaj(g,k,lu[k]));toast('Valeurs reprises.');relEcran(rid,g)}
+/* voir une image en grand, puis revenir au relevé */
+function relVoir(id,rid){phImg(id,'full',u=>{if(!u)return;$('modt').textContent='Image';
+ $('modc').innerHTML='<img src="'+u+'" alt="" style="width:100%">';$('modf').innerHTML='<button class="b1" onclick="relEcran(\''+esc(rid)+'\')">Retour au relevé</button>'})}
+/* --- rapport client : PDF écrit à la main, mêmes polices que le devis. Aucun prix, aucune donnée interne. --- */
+async function relJpeg(id){
+ const b=await new Promise(res=>{if(!PHDB)return res(PHMEMI[id]&&PHMEMI[id].full);const r=phTx('img').get(id);r.onsuccess=()=>res(r.result&&r.result.full);r.onerror=()=>res(null)});
+ if(!b)return null;const bm=await createImageBitmap(b),a=new Uint8Array(await b.arrayBuffer());let bin='';
+ for(let i=0;i<a.length;i+=32768)bin+=String.fromCharCode.apply(null,a.subarray(i,i+32768));
+ return{bin,w:bm.width,h:bm.height}}
+function relCoupe(t,f,sz,w,max){const L=[];let c='';String(t||'').split(/\s+/).filter(Boolean).forEach(m=>{const e=c?c+' '+m:m;
+ if(c&&v132Larg(e,f,sz)>w){L.push(c);c=m}else c=e;while(v132Larg(c,f,sz)>w&&c.length>1){let k=c.length-1;while(k>1&&v132Larg(c.slice(0,k),f,sz)>w)k--;L.push(c.slice(0,k));c=c.slice(k)}});
+ if(c)L.push(c);return max&&L.length>max?L.slice(0,max-1).concat(L[max-1]+'…'):L}
+async function relRapport(rid){
+ const c=relCourant(),x=relTous().find(y=>y.r===rid)||c,L=relTeintes(rid);if(!x||!L.length)throw new Error('relevé vide');
+ const W=595.28,H=841.89,MX=39,pages=[],imgs=[],n2=v=>v.toFixed(2);let s='',y=0;
+ const T=(px,py,t,sz,f,gris)=>{s+='BT '+(gris?'0.357 0.400 0.463':'0.078 0.106 0.141')+' rg /'+(f==='f2'?'F2':'F1')+' '+sz+' Tf '+n2(px)+' '+n2(py)+' Td ('+v132PdfTxt(t)+') Tj ET\n'};
+ const trait=py=>{s+='0.839 0.859 0.886 RG 0.75 w '+MX+' '+n2(py)+' m '+n2(W-MX)+' '+n2(py)+' l S\n'};
+ const page=()=>{if(s)pages.push(s);s='';const lh=28,lw=lh*V132_RES.logo.w/V132_RES.logo.h;
+  s+='q '+n2(lw)+' 0 0 '+lh+' '+MX+' '+n2(H-34-lh)+' cm /Lg Do Q\n';
+  const d='Relevé du '+v132DateLongue(x.d);T(W-MX-v132Larg(d,'f1',8),H-52,d,8,'f1',1);trait(H-72);y=H-96};
+ page();
+ T(MX,y,'Relevé de teintes',22,'f2');y-=20;
+ T(MX,y,[x.nom,x.lieu].filter(Boolean).join(' · ')||'Votre chantier',11,'f2');y-=14;
+ T(MX,y,['Lumière : '+(x.lum||'Jour'),CFG.qui?'Relevé par '+CFG.qui:'',NYM.raison].filter(Boolean).join(' · '),8.5,'f1',1);y-=16;
+ const dessine=async(m,px,maxW,maxH)=>{const j=m&&await relJpeg(m.id);if(!j)return 0;
+  const k=Math.min(maxW/j.w,maxH/j.h),w=j.w*k,h=j.h*k,n='P'+imgs.length;imgs.push({n,w:j.w,h:j.h,bin:j.bin});
+  s+='q '+n2(w)+' 0 0 '+n2(h)+' '+n2(px)+' '+n2(y-h)+' cm /'+n+' Do Q\n';return w};
+ for(let i=0;i<L.length;i++){const t=L[i],r=t.tr;
+  if(y-216<60)page();
+  trait(y);y-=10;
+  const w1=await dessine(t.cap[0],MX,118,196),px2=MX+(w1?w1+8:0),w2=await dessine(t.mur[0],px2,176,196);
+  const tx=(w2?px2+w2:px2-8)+12,lw=W-MX-tx;let ty=y-10;
+  const ligne=(v,sz,f,gris,max)=>{relCoupe(v,f||'f1',sz,lw,max).forEach(l=>{T(tx,ty,l,sz,f,gris);ty-=sz+3})};
+  const champ=(lib,v,max)=>{if(!v)return;ty-=3;ligne(lib,7,'f1',1);ligne(v,9.5,'f2',0,max||2)};
+  ligne('Teinte '+(i+1),13,'f2');champ('Référence',r.ref||'Voir la capture de l\'appareil');champ('Pièce',r.piece);
+  champ('Support et finition',[r.sup,r.fin].filter(Boolean).join(' · '));champ('L*a*b*',r.lab);champ('Clarté (LRV)',r.lrv);champ('Note',r.note,4);
+  y-=206;
+  for(let k=1,px=MX;k<t.mur.length;k++){if(k===1||px+118>W-MX){if(y-96<60)page();px=MX}
+   const w=await dessine(t.mur[k],px,118,88);px+=w+8;if(k===t.mur.length-1||px+118>W-MX)y-=96}}
+ const cons=relCoupe(x.conseils,'f1',10,W-2*MX,0);
+ if(cons.length){if(y-60<60)page();trait(y);y-=18;T(MX,y,'Nos conseils',13,'f2');y-=18;for(const l of cons){if(y<60)page();T(MX,y,l,10);y-=14}}
+ if(y-30<40)page();y-=12;
+ relCoupe('Les couleurs imprimées ou affichées à l\'écran ne sont pas contractuelles. Chaque teinte mesurée se confirme par un essai sur le support avant la mise en peinture.','f1',8,W-2*MX).forEach(l=>{T(MX,y,l,8,'f1',1);y-=11});
+ pages.push(s);
+ return v132Pdf(pages,'Relevé de teintes'+(x.nom?' · '+x.nom:''),imgs)}
+async function relPartage(rid){
+ try{toast('Préparation du rapport…');const x=relTous().find(y=>y.r===rid)||relCourant();
+  const nom='Releve de teintes '+String((x&&x.nom)||'').replace(/[^A-Za-z0-9À-ÿ -]+/g,'').trim().slice(0,40)+' '+((x&&x.d)||AUJ())+'.pdf';
+  partager(new Blob([await relRapport(rid)],{type:'application/pdf'}),nom.replace(/ +/g,' '));
+  jrn('photo',(x&&x.cli)||'','',rid,'Rapport de teintes préparé')}
+ catch(e){toast('⚠️ Rapport non préparé : '+(e&&e.message||e),6000)}}
+/* --- ce que le partage du téléphone a déposé (voir sw.js). On attend que l'application soit ouverte et la mémoire prête,
+   puis on montre ce qui est arrivé et chez qui on va le ranger : rien ne s'ajoute à un relevé sans un appui.
+   Chaque élément n'est retiré de la boîte qu'une fois écrit. --- */
+let REL_LIT=0,REL_ATT=null;
+async function relBoite(){
+ if(REL_LIT||!window.caches)return;REL_LIT=1;
+ try{const c=await caches.open('nyoota-partage'),K=await c.keys();if(!K.length)return;
+  const prete=()=>PHDB&&!LECTURE_KO&&![...document.querySelectorAll('.enl-fond')].some(e=>getComputedStyle(e).display!=='none');
+  for(let i=0;i<600&&!prete();i++)await new Promise(r=>setTimeout(r,500));
+  if(!prete())return;
+  const images=[],textes=[];let illisibles=0;
+  for(const k of K){const r=await c.match(k);if(!r)continue;const t=r.headers.get('Content-Type')||'';
+   if(/^text\//.test(t)){textes.push({k,t:(await r.text()).slice(0,4000)});continue}
+   const b=await r.blob();try{(await createImageBitmap(b)).close();images.push({k,b})}catch(e){await c.delete(k);illisibles++}}
+  if(illisibles)toast('⚠️ '+illisibles+' image(s) illisible(s) : refaites la capture.',6000);
+  if(!images.length&&!textes.length)return;
+  REL_ATT={images,textes};relDemande()}
+ catch(e){toast('⚠️ Capture partagée non lue : '+(e&&e.message||e),6000)}
+ finally{REL_LIT=0}}
+function relDemande(){
+ const A=REL_ATT;if(!A)return;const x=relCourantOu(),n=A.images.length;
+ $('modt').textContent=n?'🎨 Capture reçue':'🎨 Valeurs reçues';
+ $('modc').innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap">'+A.images.map(i=>'<img src="'+URL.createObjectURL(i.b)+'" alt="capture reçue" style="width:96px;height:150px;object-fit:cover;border-radius:8px">').join('')+'</div>'
+  +(n?'':'<p>'+esc(A.textes.map(t=>t.t).join(' ').slice(0,200))+'</p>')
+  +'<p style="margin-top:10px">À ranger dans le relevé de <b>'+esc(x.nom||'ce chantier (sans nom)')+'</b>.</p>';
+ $('modf').innerHTML=(n?'<button class="b1" onclick="relRecu(\'photo\')">📷 Ranger et photographier l\'endroit</button><button onclick="relRecu(\'\')">Ranger seulement</button>'
+   :'<button class="b1" onclick="relRecu(\'\')">Reprendre sur la dernière teinte</button>')
+  +(n&&(x.nom||x.cli)?'<button onclick="relRecu(\'autre\')">C\'est un autre chantier</button>':'')
+  +'<button style="color:var(--rouge)" onclick="relRecu(\'jeter\')">Jeter</button>';
+ $('mod').classList.add('on')}
+async function relRecu(quoi){
+ const A=REL_ATT;if(!A)return;REL_ATT=null;REL_LIT=1;
+ try{const c=await caches.open('nyoota-partage'),texte=A.textes.map(t=>t.t).join('\n').trim();
+  if(quoi==='jeter'){for(const i of A.images.concat(A.textes))await c.delete(i.k);fermeM();return}
+  if(quoi==='autre')relNeuf('');
+  let ranges=0;
+  for(let i=0;i<A.images.length;i++)if(await relCaptures([A.images[i].b],i?'':texte)){await c.delete(A.images[i].k);ranges++}
+  if(!A.images.length)await relCaptures([],texte);
+  if(ranges===A.images.length)for(const t of A.textes)await c.delete(t.k);
+  if(quoi==='photo'&&ranges){const L=relTeintes(relCourant().r);relMurPrend(L[L.length-1].g)}}
+ finally{REL_LIT=0}}
+(function(){const cree=(id,cam,cb)=>{const i=document.createElement('input');i.type='file';i.id=id;i.accept='image/*';i.style.display='none';
+  if(cam)i.setAttribute('capture','environment');else i.multiple=true;i.addEventListener('change',()=>{const f=[...i.files];i.value='';cb(f)});document.body.appendChild(i)};
+ cree('fr_cap',0,f=>{if(f.length)relCaptures(f,'')});cree('fr_mur',1,f=>relMur(f[0]));
+ try{if(/[?&]partage=/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
+ setTimeout(relBoite,400);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')relBoite()})})();
+/*V149-RELEVE-FIN*/
 
 let NEUF_DAT=0;
 (async function demarrer(){
