@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.getElemen
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Terrain">
-<title>Nyoota Terrain V149</title>
+<title>Nyoota Terrain V150</title>
 <style>
 :root{
  /* ---- Charte Nyoota ----
@@ -1584,7 +1584,7 @@ const localStorage=(function(){
    1. on TESTE vraiment l'écriture, et sa persistance d'une ouverture à l'autre ;
    2. si c'est un afficheur temporaire, on l'arrête net avec la marche à suivre ;
    3. on n'affiche JAMAIS « enregistré » sans l'avoir relu. */
-const VERSION_LIB='V149 · 29/12/2026';
+const VERSION_LIB='V150 · 29/12/2026';
 const UA_=navigator.userAgent||'';
 const AFFICHEUR_BRIDE=/; ?wv\)/i.test(UA_)||/\bWhatsApp\b|FBAN|FBAV|Instagram|Line\//i.test(UA_);
 const URL_TEMPORAIRE=location.protocol==='content:'
@@ -4006,7 +4006,7 @@ async function enligneVerifie1(){
  catch(e){ENL_ETAT.hors=1;ENL_ETAT.msg=String(e.message||e);return 'suite'}   /* hors réseau : on travaille sur la copie */
  if(r.etat==='valable'){enlRange(m.code,r);return 'suite'}
  if(r.etat==='revoque'){await enligneRevoque(m,r);return 'stop'}
- enlPorte('inconnu');return 'stop'}
+ enlPorte(r.raison==='passe_fini'||r.raison==='code_personnel'?'passe':'inconnu');return 'stop'}
 
 /* ---------- l'écran du code ---------- */
 function enlLogo(){const i=document.querySelector('header .logo-nyoota');return i?'<img src="'+i.src+'" width="139" height="46" alt="Nyoota" style="height:38px;width:auto">':''}
@@ -4016,15 +4016,17 @@ function enlFond(id){
  document.body.appendChild(d);return d}
 const ENL_RAISONS={
  revoquee:'<b>Édition révoquée.</b> Vos dernières notes sont parties chez '+NYM.gerant+', puis ce téléphone a tout effacé. Demandez un nouveau code à '+NYM.gerant+'.',
+ passe:'<b>Votre journée d\'accès est finie.</b> Touchez « Entrer avec mes 4 chiffres ». Rien n\'est effacé sur ce téléphone.',
  inconnu:'<b>Code inconnu.</b> Vérifiez qu\'il est copié en entier, ou demandez-le à '+NYM.gerant+'.',
  appareil:'<b>Cet appareil a été libéré par '+NYM.gerant+'.</b> Vos dernières notes sont parties, puis il a tout effacé. Pour l\'utiliser de nouveau : rouvrez le lien '+NYM.dG+', puis enregistrez l\'appareil avec le code reçu par e-mail.'};
 function enlPorte(raison,prerempli){
  const d=enlFond('enl_porte');d.setAttribute('aria-labelledby','enl_t');
  d.innerHTML='<div class="enl-bx">'+enlLogo()
   +'<h1 id="enl_t">Votre édition terrain</h1>'
-  +'<p class="enl-sous">Touchez le lien reçu '+NYM.dG+' (SMS ou mail), ou collez son code ici. Il reste sur ce téléphone : vous ne le ferez qu\'une fois.</p>'
+  +'<p class="enl-sous">Vous avez un code à 4 chiffres au magasin : touchez le premier bouton. Sinon, touchez le lien reçu '+NYM.dG+' (SMS ou mail), ou collez son code ici.</p>'
   +(ENL_RAISONS[raison]?'<p class="enl-alerte" role="alert">'+ENL_RAISONS[raison]+'</p>':'')
-  +'<label for="enl_code">Votre code (reçu '+NYM.dG+')</label>'
+  +'<a class="b1 enl-go" id="enl_4" href="https://pro.nyoota.fr/magasin/porte/#vers=terrain" style="display:flex;align-items:center;justify-content:center;text-decoration:none">🔢 Entrer avec mes 4 chiffres</a>'
+  +'<label for="enl_code">Ou votre code long (reçu '+NYM.dG+')</label>'
   +'<input id="enl_code" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="enl_msg" placeholder="Collez le code ici" value="'+esc(prerempli||'')+'" onkeydown="if(event.key===\'Enter\')enlSoumettre()">'
   +'<p class="enl-msg" id="enl_msg" role="status" aria-live="polite"></p>'
   +(navigator.clipboard&&navigator.clipboard.readText?'<button type="button" class="enl-go enl-sec" id="enl_coller" onclick="enlColler()">📋 Coller le code</button>':'')
