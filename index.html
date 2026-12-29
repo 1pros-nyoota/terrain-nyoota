@@ -1584,7 +1584,7 @@ const localStorage=(function(){
    1. on TESTE vraiment l'écriture, et sa persistance d'une ouverture à l'autre ;
    2. si c'est un afficheur temporaire, on l'arrête net avec la marche à suivre ;
    3. on n'affiche JAMAIS « enregistré » sans l'avoir relu. */
-const VERSION_LIB='V150 · 29/12/2026';
+const VERSION_LIB='V151 · 29/12/2026';
 const UA_=navigator.userAgent||'';
 const AFFICHEUR_BRIDE=/; ?wv\)/i.test(UA_)||/\bWhatsApp\b|FBAN|FBAV|Instagram|Line\//i.test(UA_);
 const URL_TEMPORAIRE=location.protocol==='content:'
@@ -4223,7 +4223,7 @@ function chLignePrix(b){
  /* relecture design : le prix à annoncer d'abord (conseillé HT), puis le public, puis le plancher */
  const pro=typeof v147Fiche==='function'?v147Fiche(b.code_olymp):null;
  const px=[pro?(pro.remise===0?'Prix pour tous':'Prix pro')+' <b class="reco">'+chEuro(pro.ht)+'</b> HT ('+v147Regle(pro)+')'+v147Alerte(pro):b.prix_recommande_ht!=null?'Conseillé <b class="reco">'+chEuro(b.prix_recommande_ht)+'</b> HT':'',
-  b.prix_public_ttc!=null?'public <b>'+chEuro(b.prix_public_ttc)+'</b> TTC':'',
+  b.prix_public_ttc!=null?'public <b>'+chEuro(b.prix_public_ttc)+'</b> TTC'+v151Mention(b):'',
   b.prix_plancher_ht!=null?'plancher '+chEuro(b.prix_plancher_ht)+' HT':''].filter(Boolean).join(' · ');
  /* (Amine, 07/11 à 11 h 17, règles de la base, point « Cléa ») « tout le bloc prix » : meilleur achat, charges, coût de revient,
     marge, plancher, recommandé, prix marché — pas les factures. Règle 4.2 : nos données internes s'affichent EN ROUGE. */
@@ -4908,7 +4908,7 @@ function v132ProduitVoir(code){
  $('modt').textContent='📦 '+(b.designation||code);
  $('modc').innerHTML='<p class="mini">Réf. '+esc(code)+(b.conditionnement?' · '+esc(b.conditionnement):'')+(b.meilleur_fournisseur?' · '+esc(b.meilleur_fournisseur):'')+'</p>'
   +'<div class="kpi" style="margin:10px 0"><div><b>'+v132Eu(pro?pro.ht:a>0?v132Prix(a,+reg.marge_conseil_pct):b.prix_recommande_ht)+'</b><span>'+(pro?'prix pro HT · '+v147Regle(pro):'prix pro conseillé HT')+'</span></div>'
-  +'<div><b>'+v132Eu(b.prix_public_ttc)+'</b><span>prix public TTC</span></div>'
+  +'<div><b>'+v132Eu(b.prix_public_ttc)+'</b><span>prix public TTC'+v151Mention(b)+'</span></div>'
   +(disc?'':'<div><b>'+v132Eu(a>0?v132Pl(a,reg.marge_plancher_pct):b.prix_plancher_ht)+'</b><span>plancher HT</span></div>')+'</div>'
   +(pro&&v147Alerte(pro)?'<p class="mini">'+v147Alerte(pro).slice(3)+'</p>':'')
   +(v132Stock(code)||'<p class="mini">Stock théorique : pas encore dans la base.</p>')
@@ -5332,7 +5332,7 @@ function v133PdRend(){
  z.innerHTML='<div class="c v133-prix" style="margin-top:8px"><h3 style="margin:0 0 6px">'+esc(b.designation||b.code_olymp)+'</h3>'
   +'<div class="kpi" style="margin:6px 0"><div><b>'+v132Eu(px)+'</b><span>'+(c.devisPublic&&!c.verrou?'prix public HT':'prix pro HT')+(q>1?' · × '+q:'')+'</span></div>'
   +(c.plancher!=null&&!c.verrou?'<div><b>'+v132Eu(c.plancher)+'</b><span>plancher HT</span></div>':'')
-  +'<div><b>'+v132Eu(b.prix_public_ttc)+'</b><span>prix public TTC</span></div></div>'
+  +'<div><b>'+v132Eu(b.prix_public_ttc)+'</b><span>prix public TTC'+v151Mention(b)+'</span></div></div>'
   +'<p class="mini">'+src+'</p>'+pq
   +(c.verrou&&c.verrou.avenir?'<p class="mini">⚠️ Hausse de '+v132Pct(c.verrou.avenir.pct)+' à partir du '+v132Date(c.verrou.avenir.effet_le)+' : prévenez le client.</p>':'')
   +(c.suivant&&c.suivant.net!=null&&!c.spec&&!c.devisPublic?'<p class="mini">💡 Dès '+(+c.suivant.qte_min)+' : l\'achat baisse, le prix aussi.</p>':'')
@@ -5526,6 +5526,8 @@ if(typeof secoursPose==='function'){const _v134Sp=secoursPose;let veille=0;
   +'.v134-vid{width:100%;max-height:46vh;border-radius:12px;background:#000}'
   +'html.ny-sans-catalogue .v134-eq{display:none!important}';
  document.head.appendChild(s)})();
+/*V151 : un prix public calculé (et non lu sur un tarif) le dit, partout (base : bloc_prix.public_calcule) */
+function v151Mention(b){return b&&b.public_calcule===true?' (calculé, à vérifier)':''}
 function v134Bloc(code){try{return code?v132Produit1(code):null}catch(e){return null}}
 function v134Doute(code){const b=v134Bloc(code);return b&&b.achat_a_verifier?{raison:String(b.achat_a_verifier_raison||'').trim()}:null}
 /* la promo du fournisseur : seulement pendant sa période (dates de la base) ; elle ne touche à aucun calcul */
@@ -5538,6 +5540,7 @@ function v134Raison(code){const d=v134Doute(code);if(!d)return;
 /* ce qui s'ajoute sous un prix : la pastille orange et la ligne de promo (rien si rien à dire) */
 function v134Html(code){
  const d=v134Doute(code),p=v134Promo(code);let h='';
+ if(v151Mention(v134Bloc(code)))h+='<span class="v134-or v133-prix">🟠 prix public calculé, à vérifier</span>';
  if(d)h+='<span class="v134-or v133-prix" role="button" tabindex="0" data-c="'+esc(code)+'" title="'+esc(d.raison||'Prix d\'achat déduit, à vérifier')+'" onclick="v134Raison(this.dataset.c)" onkeydown="if(event.key===\'Enter\')v134Raison(this.dataset.c)">🟠 achat à vérifier</span>';
  if(p)h+='<span class="v134-promo mini v133-prix">promo fournisseur'+(p.four?' '+esc(p.four):'')+' : '+v132Eu(p.prix)+(p.fin?' jusqu\'au '+v134JM(p.fin):'')
   +([p.nom,p.pour?'réservée à '+p.pour:''].filter(Boolean).length?', '+esc([p.nom,p.pour?'réservée à '+p.pour:''].filter(Boolean).join(', ')):'')+'. Le plancher ne change pas.</span>';
@@ -6432,9 +6435,9 @@ function v136LigneCat(c,clic){
    (son prix public HT, son prix pro conseillé HT, ses paliers d'achat). Sans ces champs : la ligne d'avant, au caractère près.*/
 function v146PrixFourn(c){
  const n=v=>v!=null&&v!==''&&!isNaN(+v);if(!c)return '';
- if(!n(c.prix_public_ht_fournisseur)&&!n(c.prix_pro_conseille_ht_fournisseur)&&!n(c.prix_public_ttc_fournisseur))return c.prix_public_ttc!=null?'public '+chEuro(c.prix_public_ttc)+' TTC':'';
+ if(!n(c.prix_public_ht_fournisseur)&&!n(c.prix_pro_conseille_ht_fournisseur)&&!n(c.prix_public_ttc_fournisseur))return c.prix_public_ttc!=null?'public '+chEuro(c.prix_public_ttc)+' TTC'+v151Mention(c):'';
  const ttc=n(c.prix_public_ttc)?c.prix_public_ttc:c.prix_public_ttc_fournisseur,ht=c.prix_public_ht_fournisseur,pro=c.prix_pro_conseille_ht_fournisseur;
- let s=n(ttc)?'public '+chEuro(ttc)+' TTC'+(n(ht)?' ('+chEuro(ht)+' HT)':''):(n(ht)?'public '+chEuro(ht)+' HT':'');
+ let s=n(ttc)?'public '+chEuro(ttc)+' TTC'+(n(ht)?' ('+chEuro(ht)+' HT)':'')+(n(c.prix_public_ttc)?v151Mention(c):''):(n(ht)?'public '+chEuro(ht)+' HT':'');
  if(n(pro))s+=(s?' · ':'')+'pro conseillé '+chEuro(pro)+' HT';
  return s}
 function v146Paliers(c){
